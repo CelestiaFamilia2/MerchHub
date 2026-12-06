@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTU Kiosk Mobile Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-3xl p-6 shadow-2xl space-y-5">
+        <div class="text-center space-y-1">
+            <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h1 class="text-lg font-bold">CTU Mobile Kiosk Sync</h1>
+            <p class="text-xs text-gray-400">Authorize or register on your phone to log into the kiosk terminal.</p>
+        </div>
+
+        <div class="flex bg-slate-900 p-1 rounded-xl text-xs font-semibold">
+            <button id="tab-login" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white transition">Login</button>
+            <button id="tab-register" class="flex-1 py-2 rounded-lg text-gray-400 transition">Register</button>
+        </div>
+
+        <form id="form-login" class="space-y-3 text-xs">
+            <div>
+                <label class="text-gray-400 font-medium">7-digit Student ID</label>
+                <input id="login-id" type="text" maxlength="7" placeholder="e.g. 7230400" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="text-gray-400 font-medium">4-digit PIN</label>
+                <input id="login-pin" type="password" maxlength="4" placeholder="••••" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-xl text-white shadow-lg transition">Authorize Kiosk Login</button>
+        </form>
+
+        <form id="form-register" class="space-y-3 text-xs hidden">
+            <div>
+                <label class="text-gray-400 font-medium">Full Name</label>
+                <input id="reg-name" type="text" placeholder="Juan Dela Cruz" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="text-gray-400 font-medium">7-digit Student ID</label>
+                <input id="reg-id" type="text" maxlength="7" placeholder="e.g. 7230405" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="text-gray-400 font-medium">Create 4-digit PIN</label>
+                <input id="reg-pin" type="password" maxlength="4" placeholder="••••" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-xl text-white shadow-lg transition">Register & Login</button>
+        </form>
+
+        <div id="status-msg" class="text-center text-xs font-semibold text-emerald-400 hidden"></div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionToken = urlParams.get('session');
+
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+        const formLogin = document.getElementById('form-login');
+        const formRegister = document.getElementById('form-register');
+        const statusMsg = document.getElementById('status-msg');
+
+        tabLogin.onclick = () => {
+            tabLogin.className = 'flex-1 py-2 rounded-lg bg-emerald-600 text-white transition';
+            tabRegister.className = 'flex-1 py-2 rounded-lg text-gray-400 transition';
+            formLogin.classList.remove('hidden');
+            formRegister.classList.add('hidden');
+        };
+
+        tabRegister.onclick = () => {
+            tabRegister.className = 'flex-1 py-2 rounded-lg bg-emerald-600 text-white transition';
+            tabLogin.className = 'flex-1 py-2 rounded-lg text-gray-400 transition';
+            formRegister.classList.remove('hidden');
+            formLogin.classList.add('hidden');
+        };
+
+        formLogin.onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value;
+            const pin = document.getElementById('login-pin').value;
+
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, pin })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                await notifyServerSync(data);
+            } else {
+                alert(data.error || 'Login failed');
+            }
+        };
+
+        formRegister.onsubmit = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const id = document.getElementById('reg-id').value;
+            const pin = document.getElementById('reg-pin').value;
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, id, pin, points: 100, balance: 1000 })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                await notifyServerSync(data.student);
+            } else {
+                alert(data.error || 'Registration failed');
+            }
+        };
+
+        async function notifyServerSync(student) {
+            if (!sessionToken) {
+                statusMsg.textContent = 'Success! You can now close this tab.';
+                statusMsg.classList.remove('hidden');
+                return;
+            }
+            const res = await fetch('/api/mobile-sync/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionToken, student })
+            });
+            if (res.ok) {
+                document.body.innerHTML = `
+                    <div class="text-center space-y-3 p-6 bg-slate-800 rounded-3xl border border-emerald-500/40">
+                        <div class="w-16 h-16 bg-emerald-500 text-slate-900 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+                        <h2 class="text-lg font-bold text-white">Kiosk Logged In!</h2>
+                        <p class="text-xs text-gray-400">Welcome, ${student.name}. Your session has started on the terminal.</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

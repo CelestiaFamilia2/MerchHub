@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTU MERCHandise Kiosk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#111827', 900: '#0f172a', 950: '#090d16' },
+                        mint: { 50: '#ecfdf5', 100: '#d1fae5', 300: '#6ee7b7', 500: '#10b981', 600: '#059669' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; user-select: none; -webkit-user-select: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .ripple { transition: all 0.15s ease-in-out; }
+        .ripple:active { transform: scale(0.97); }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-qr { animation: pulse-ring 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+    <div id="kiosk-app" class="w-full max-w-md md:max-w-xl lg:max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[92vh] border-4 border-slate-800 relative">
+        
+        <header id="main-header" class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between shadow-md shrink-0">
+            <div class="flex items-center space-x-3">
+                <button id="nav-back-btn" class="hidden text-gray-300 hover:text-white p-2 rounded-full hover:bg-slate-800 transition">
+                    <i class="fa-solid font-bold fa-arrow-left text-lg"></i>
+                </button>
+                <div id="header-logo-trigger" class="flex items-center space-x-2.5 cursor-pointer select-none" title="Tap 5 times for Admin Portal">
+                    <div class="bg-mint-500/20 p-2 rounded-xl text-mint-300">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight tracking-wide">CTU MERCHandise</h1>
+                        <p id="header-subtitle" class="text-xs text-gray-400 font-light">Your campus. Your collection.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button id="lang-btn" class="bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-700 tracking-wider">
+                    <span id="lang-indicator"><span class="text-mint-300 font-bold">EN</span> | <span class="text-gray-400">TL</span></span>
+                </button>
+            </div>
+        </header>
+
+        <main id="screen-container" class="flex-1 overflow-y-auto bg-slate-50 relative flex flex-col"></main>
+
+        <!-- Modals -->
+        <div id="rfid-pin-modal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl relative">
+                <button id="close-rfid-pin-btn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <div class="w-14 h-14 bg-mint-100 text-mint-600 rounded-full flex items-center justify-center mx-auto mb-3 border-2 border-mint-500"><i class="fa-solid fa-shield-halved text-xl"></i></div>
+                <h3 class="text-lg font-bold text-navy-900">Enter Student PIN</h3>
+                <p class="text-xs text-gray-500 mb-3">RFID Card detected (Alex Santos). Enter 4-digit PIN.</p>
+                <div class="my-3"><div class="w-full bg-slate-100 border-2 border-mint-500 rounded-xl px-4 py-2.5 text-center text-2xl font-bold tracking-widest text-navy-900"><span id="rfid-pin-display">••••</span></div></div>
+                <div class="grid grid-cols-3 gap-2 max-w-xs mx-auto mb-2">
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="1">1</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="2">2</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="3">3</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="4">4</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="5">5</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="6">6</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="7">7</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="8">8</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="9">9</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-xs" data-val="clear">Clear</button>
+                    <button class="rfid-key-btn bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold py-2.5 rounded-xl border text-sm" data-val="0">0</button>
+                    <button class="rfid-key-btn bg-mint-600 hover:bg-mint-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center" data-val="enter">Enter</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="qr-modal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl relative">
+                <button id="close-qr-btn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-mint-600">E-WALLET PAYMENT</span>
+                <h3 class="text-lg font-bold text-navy-900 mt-1">Scan to Pay via GCash / Maya</h3>
+                <p class="text-xs text-gray-500 mb-2">Amount Due: <span id="qr-amount-due" class="font-bold text-mint-600">₱0.00</span></p>
+                <div class="my-3 p-4 bg-slate-50 border-2 border-dashed border-mint-400 rounded-2xl flex items-center justify-center">
+                    <div id="qr-code-svg-container" class="w-44 h-44 bg-white p-2 rounded-xl shadow-inner pulse-qr flex items-center justify-center"></div>
+                </div>
+                <button id="sim-scan-btn" class="w-full py-3 bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold rounded-xl">Simulate Wallet Scan & Pay</button>
+            </div>
+        </div>
+
+        <footer id="main-footer" class="hidden bg-white border-t border-gray-200 p-4 shrink-0 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-gray-500 font-medium" id="footer-cart-info">0 Items in Cart | Total: ₱0.00</span>
+                <span class="text-xs font-bold text-mint-600 bg-mint-50 px-2.5 py-1 rounded-full text-right" id="footer-badge">PRODUCTS AVAILABLE</span>
+            </div>
+            <div class="flex space-x-3">
+                <button id="footer-back-btn" class="w-1/3 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm">Back</button>
+                <button id="footer-action-btn" class="w-2/3 py-3 bg-navy-900 text-white font-semibold rounded-xl text-sm flex items-center justify-center space-x-2 shadow-md">
+                    <span id="footer-action-text">Proceed to Checkout</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <script type="module" src="vendor/main.js"></script>
+</body>
+</html>
